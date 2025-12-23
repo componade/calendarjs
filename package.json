@@ -1,0 +1,51 @@
+{
+    "name": "@calendarjs/ce",
+    "title": "CalendarJS",
+    "version": "1.0.3",
+    "description": "A comprehensive JavaScript collection of calendar components including Calendar, Schedule, and Timeline with React and Vue support",
+    "main": "dist/index.js",
+    "types": "dist/index.d.ts",
+    "files": [
+        "dist",
+        "README.md",
+        "LICENSE"
+    ],
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/componade/calendarjs"
+    },
+    "homepage": "https://calendarjs.com",
+    "bugs": {
+        "url": "https://github.com/componade/calendarjs/issues",
+        "email": "contact@jspreadsheet.com"
+    },
+    "author": {
+        "name": "CalendarJS Contributors",
+        "email": "contact@jspreadsheet.com"
+    },
+    "license": "MIT",
+    "keywords": [
+        "calendar",
+        "date-picker",
+        "datepicker",
+        "schedule",
+        "scheduler",
+        "timeline",
+        "events",
+        "appointments",
+        "javascript",
+        "typescript",
+        "react",
+        "vue",
+        "lemonadejs",
+        "components",
+        "plugins",
+        "calendar-component",
+        "date-time-picker",
+        "event-calendar",
+        "agenda"
+    ],
+    "dependencies": {
+        "lemonadejs": "^5.3.3"
+    }
+}

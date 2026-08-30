@@ -6629,9 +6629,9 @@ const History = (function(changes) {
             let today = new Date();
 
             if (! self.weekly) {
-                if (today.getFullYear() === val.getFullYear() &&
-                    today.getMonth() === val.getMonth() &&
-                    today.getDate() === val.getDate()) {
+                if (today.getFullYear() === val.getUTCFullYear() &&
+                    today.getMonth() === val.getUTCMonth() &&
+                    today.getDate() === val.getUTCDate()) {
                     return true;
                 }
             } else {
@@ -6661,18 +6661,18 @@ const History = (function(changes) {
             if (! self.weekly) {
                 // Adjust to start on sunday
                 if (self.type === 'week' || self.type === 'weekdays') {
-                    let day = D.getDay();
+                    let day = D.getUTCDay();
                     if (self.type === 'week') {
                         if (day > 0) {
-                            D.setHours(-24 * day);
+                            D = new Date(D.getTime() - (day * 86400000));
                         }
                     } else if (self.type === 'weekdays') {
-                        D.setHours(-24 * (day - 1));
+                        D = new Date(D.getTime() - ((day - 1) * 86400000));
                     }
                 }
-                let y = D.getFullYear();
-                let m = D.getMonth();
-                let d = D.getDate();
+                let y = D.getUTCFullYear();
+                let m = D.getUTCMonth();
+                let d = D.getUTCDate();
 
                 if (self.type === 'week') {
                     for (let i = 0; i < 7; i++) {
@@ -6683,7 +6683,7 @@ const History = (function(changes) {
                         column[i] = createUTCDate(y, m, d + i - 1);
                     }
                 } else {
-                    let i = D.getDay();
+                    let i = D.getUTCDay();
                     column[i] = createUTCDate(y, m, d);
                 }
             } else {
@@ -6696,7 +6696,7 @@ const History = (function(changes) {
                         column[i] = i;
                     }
                 } else {
-                    let i = D.getDay();
+                    let i = D.getUTCDay();
                     column[i] = i;
                 }
             }
@@ -6799,7 +6799,7 @@ const History = (function(changes) {
                 };
 
                 if (! self.weekly) {
-                    record.value = Two(new Date(column).getDate());
+                    record.value = Two(new Date(column).getUTCDate());
 
                     if (isToday(column)) {
                         record.selected = true;

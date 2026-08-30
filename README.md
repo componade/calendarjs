@@ -25,6 +25,13 @@ Or via CDN:
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@calendarjs/ce/dist/style.min.css" />
 ```
 
+## Examples
+
+A full demo app (schedule with mini calendar, category filters, view switching, and the
+built-in event editor modal) lives in [`examples/`](examples/). See
+[`examples/README.md`](examples/README.md) for how to run it and for integration notes
+not covered below.
+
 ## Quick Start
 
 ### Calendar

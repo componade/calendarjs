@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CalendarJS — My Schedule</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" />
+    <script src="https://cdn.jsdelivr.net/npm/lemonadejs/dist/lemonade.min.js"></script>
+    <!-- Modal, Dropdown and Color plugins are used by the built-in event editor but not bundled in dist -->
+    <script src="https://cdn.jsdelivr.net/npm/@lemonadejs/modal/dist/index.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@lemonadejs/dropdown/dist/index.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@lemonadejs/color/dist/index.min.js"></script>
+    <script src="../dist/index.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@lemonadejs/modal/dist/style.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@lemonadejs/dropdown/dist/style.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@lemonadejs/color/dist/style.min.css" />
+    <link rel="stylesheet" href="../dist/style.css" />
+    <style>
+        * { box-sizing: border-box; }
+        html, body { height: 100%; }
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #fff;
+            color: #111827;
+        }
+        .app {
+            display: flex;
+            height: 100vh;
+        }
+
+        /* ---------- Sidebar ---------- */
+        .sidebar {
+            width: 300px;
+            flex-shrink: 0;
+            padding: 24px 20px;
+            border-right: 1px solid #f0f1f3;
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+        /* Hide the picker's built-in footer (time + Update button) — inline mode applies on click */
+        #mini-calendar .lm-calendar-footer { display: none; }
+        .create-event {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            margin-top: 20px;
+            padding: 11px 0;
+            border: none;
+            border-radius: 999px;
+            background: #2563eb;
+            color: #fff;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+        }
+        .create-event:hover { background: #1d4ed8; }
+        .create-event .material-symbols-outlined { font-size: 18px; }
+
+        .categories { margin-top: 28px; }
+        .categories h3 {
+            margin: 0 0 14px;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #111827;
+        }
+        .category {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 6px 0;
+            font-size: 13px;
+            cursor: pointer;
+            user-select: none;
+        }
+        .category input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+        }
+        .category .material-symbols-outlined {
+            font-size: 18px;
+            color: #374151;
+        }
+        .category .count {
+            margin-left: 2px;
+            padding: 1px 8px;
+            border-radius: 999px;
+            background: #f3f4f6;
+            font-size: 11px;
+            color: #4b5563;
+        }
+
+        .material-symbols-outlined {
+            font-family: 'Material Symbols Outlined';
+            font-weight: normal;
+            font-style: normal;
+            line-height: 1;
+            display: inline-block;
+        }
+
+        /* ---------- Main ---------- */
+        .main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            padding: 24px 28px;
+        }
+        .toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 18px;
+        }
+        .toolbar h1 { margin: 0; font-size: 18px; }
+        .toolbar .controls { display: flex; align-items: center; gap: 16px; }
+        .btn-group {
+            display: flex;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .btn-group button {
+            padding: 7px 14px;
+            border: none;
+            background: #fff;
+            font-size: 13px;
+            color: #374151;
+            cursor: pointer;
+            border-right: 1px solid #e5e7eb;
+            display: flex;
+            align-items: center;
+        }
+        .btn-group button:last-child { border-right: none; }
+        .btn-group button:hover { background: #f9fafb; }
+        .btn-group button.active {
+            background: #2563eb;
+            color: #fff;
+        }
+        .btn-group button .material-symbols-outlined { font-size: 16px; }
+
+        .schedule-wrap {
+            flex: 1;
+            min-height: 0;
+            border: 1px solid #f0f1f3;
+            border-radius: 10px;
+            padding: 8px;
+            overflow: auto;
+        }
+
+        /* ---------- Event editor modal (form utility classes not shipped with dist) ---------- */
+        .lm-p20 { padding: 20px; }
+        .lm-form-group { margin-bottom: 12px; }
+        .lm-form-group > input[type="text"] {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        .lm-row { display: flex; align-items: flex-start; }
+        .lm-f1 { flex: 1; }
+        .lm-button {
+            background: #2563eb;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            padding: 9px 18px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        .lm-button:hover { background: #1d4ed8; }
+        .lm-w100 { width: 100%; }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <aside class="sidebar">
+            <div id="mini-calendar"></div>
+            <button class="create-event" id="create-event">
+                <span class="material-symbols-outlined">add</span> Create Event
+            </button>
+            <div class="categories">
+                <h3>Categories</h3>
+                <div id="category-list"></div>
+            </div>
+        </aside>
+        <main class="main">
+            <div class="toolbar">
+                <h1>My Schedule</h1>
+                <div class="controls">
+                    <div class="btn-group">
+                        <button id="nav-prev" title="Previous"><span class="material-symbols-outlined">chevron_left</span></button>
+                        <button id="nav-today">Today</button>
+                        <button id="nav-next" title="Next"><span class="material-symbols-outlined">chevron_right</span></button>
+                    </div>
+                    <div class="btn-group" id="view-toggle">
+                        <button data-type="day">Day</button>
+                        <button data-type="week" class="active">Week</button>
+                        <button data-type="weekdays">Weekdays</button>
+                    </div>
+                </div>
+            </div>
+            <div class="schedule-wrap">
+                <div id="schedule"></div>
+            </div>
+        </main>
+    </div>
+    <div id="event-editor"></div>
+
+    <script>
+        // Note: calendarjs.Event must not be destructured as `Event` — it would shadow the DOM Event constructor
+        const { Calendar, Schedule } = calendarjs;
+        const EventEditor = calendarjs.Event;
+
+        const today = new Date();
+        const pad = (n) => String(n).padStart(2, '0');
+        const iso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+        const toIso = (v) => v instanceof Date ? iso(v) : String(v).substring(0, 10);
+        // Offsets are Sunday-based (0 = Sunday .. 6 = Saturday) to match the schedule's week
+        const dayOfWeek = (offsetFromSunday) => {
+            const d = new Date(today);
+            d.setDate(d.getDate() - d.getDay() + offsetFromSunday);
+            return iso(d);
+        };
+
+        /* ---------- Categories and sample events ---------- */
+        const categories = {
+            work:      { label: 'Work',      icon: 'work',          color: '#2563eb', enabled: true },
+            personal:  { label: 'Personal',  icon: 'person',        color: '#22c55e', enabled: true },
+            meetings:  { label: 'Meetings',  icon: 'groups',        color: '#f87171', enabled: true },
+            reminders: { label: 'Reminders', icon: 'notifications', color: '#f59e0b', enabled: true },
+            holidays:  { label: 'Holidays',  icon: 'celebration',   color: '#8b5cf6', enabled: true }
+        };
+
+        let uid = 0;
+        const ev = (category, title, day, start, end) => ({
+            guid: String(++uid),
+            title, start, end,
+            date: dayOfWeek(day),
+            color: categories[category].color,
+            category
+        });
+
+        const allEvents = [
+            // Work
+            ev('work', 'Quarterly report', 1, '09:00', '10:30'),
+            ev('work', 'Client call', 2, '14:00', '15:00'),
+            ev('work', 'Deep work block', 3, '09:30', '11:00'),
+            ev('work', '1:1 with manager', 5, '13:00', '14:00'),
+            // Personal
+            ev('personal', 'Brunch', 0, '10:00', '11:00'),
+            ev('personal', 'Gym', 1, '18:00', '19:00'),
+            ev('personal', 'Guitar practice', 2, '18:30', '19:30'),
+            ev('personal', 'Gym', 3, '18:00', '19:00'),
+            ev('personal', 'Dinner with friends', 4, '19:00', '20:00'),
+            ev('personal', 'Farmers market', 6, '09:00', '10:00'),
+            ev('personal', 'Hike', 6, '15:00', '16:30'),
+            // Meetings
+            ev('meetings', 'Team standup', 1, '11:00', '11:30'),
+            ev('meetings', 'Design review', 3, '14:00', '15:00'),
+            ev('meetings', 'Sprint planning', 4, '10:00', '11:30'),
+            // Reminders
+            ev('reminders', 'Pay rent', 2, '08:30', '09:00'),
+            ev('reminders', 'Submit timesheet', 4, '08:30', '09:00'),
+            ev('reminders', 'Water plants', 5, '08:30', '09:00'),
+            ev('reminders', 'Plan the week', 0, '17:00', '17:30'),
+            // Holidays
+            ev('holidays', 'Company happy hour', 5, '16:00', '17:00'),
+            ev('holidays', 'Local festival', 6, '11:00', '12:00')
+        ];
+
+        const visibleEvents = () =>
+            allEvents.filter((e) => categories[e.category].enabled).map((e) => ({ ...e }));
+
+        /* ---------- Schedule ---------- */
+        let selectedDate = iso(today);
+
+        // Match an event color back to a category so counts stay correct
+        const categoryFromColor = (color, fallback = 'work') => {
+            const match = Object.entries(categories).find(([, c]) => c.color === color);
+            return match ? match[0] : fallback;
+        };
+
+        const syncEvent = (record) => {
+            const existing = allEvents.find((e) => e.guid === record.guid);
+            if (existing) {
+                Object.assign(existing, record);
+                existing.category = categoryFromColor(record.color, existing.category);
+            } else {
+                allEvents.push({ ...record, category: categoryFromColor(record.color) });
+            }
+            renderCategories();
+        };
+
+        const schedule = Schedule(document.getElementById('schedule'), {
+            type: 'week',
+            value: selectedDate,
+            validRange: ['06:00', '21:00'],
+            readOnlyRange: ['06:00', '08:00'],
+            data: visibleEvents(),
+            // Fires on double-click and after drag-creating an event on the grid
+            onedition: (self, event) => openEditor(event),
+            oncreate: (self, events) => (Array.isArray(events) ? events : [events]).forEach(syncEvent),
+            ondelete: (self, event) => {
+                const guids = (Array.isArray(event) ? event : [event]).map((e) => typeof e === 'object' ? e.guid : e);
+                for (const guid of guids) {
+                    const i = allEvents.findIndex((e) => e.guid === guid);
+                    if (i >= 0) allEvents.splice(i, 1);
+                }
+                renderCategories();
+            }
+        });
+
+        /* ---------- Event editor modal ---------- */
+        const editor = EventEditor(document.getElementById('event-editor'), {
+            validRange: ['06:00', '21:00']
+        });
+
+        function openEditor(event) {
+            const isNew = !event.guid;
+            editor.open({ ...event }, (data) => {
+                const record = {
+                    title: data.title || 'New event',
+                    date: toIso(data.date || selectedDate),
+                    start: data.start || event.start,
+                    end: data.end || event.end,
+                    location: data.location || '',
+                    color: data.color || categories.work.color
+                };
+                if (isNew) {
+                    record.guid = 'new-' + Date.now();
+                    const created = schedule.addEvents(record);
+                    if (created) created.forEach(syncEvent);
+                } else {
+                    schedule.updateEvent(event.guid, record);
+                    syncEvent({ ...record, guid: event.guid });
+                }
+            });
+        }
+
+        /* ---------- Mini calendar ---------- */
+        Calendar(document.getElementById('mini-calendar'), {
+            type: 'inline',
+            value: selectedDate,
+            onchange: (self, value) => {
+                selectedDate = toIso(value);
+                schedule.value = selectedDate;
+            }
+        });
+
+        /* ---------- Toolbar ---------- */
+        document.getElementById('nav-prev').addEventListener('click', () => schedule.prev());
+        document.getElementById('nav-next').addEventListener('click', () => schedule.next());
+        document.getElementById('nav-today').addEventListener('click', () => {
+            selectedDate = iso(new Date());
+            schedule.value = selectedDate;
+        });
+
+        const viewToggle = document.getElementById('view-toggle');
+        viewToggle.addEventListener('click', (e) => {
+            const btn = e.target.closest('button[data-type]');
+            if (!btn) return;
+            viewToggle.querySelectorAll('button').forEach((b) => b.classList.remove('active'));
+            btn.classList.add('active');
+            schedule.type = btn.dataset.type;
+        });
+
+        /* ---------- Create event (opens the editor modal) ---------- */
+        document.getElementById('create-event').addEventListener('click', () => {
+            openEditor({
+                title: '',
+                date: selectedDate,
+                start: '12:00',
+                end: '13:00',
+                color: categories.work.color
+            });
+        });
+
+        /* ---------- Category filters ---------- */
+        const categoryList = document.getElementById('category-list');
+
+        function renderCategories() {
+            categoryList.innerHTML = '';
+            for (const [key, cat] of Object.entries(categories)) {
+                const count = allEvents.filter((e) => e.category === key).length;
+                const label = document.createElement('label');
+                label.className = 'category';
+                label.innerHTML = `
+                    <input type="checkbox" ${cat.enabled ? 'checked' : ''} style="accent-color:${cat.color}" />
+                    <span class="material-symbols-outlined">${cat.icon}</span>
+                    <span>${cat.label}</span>
+                    <span class="count">${count}</span>`;
+                label.querySelector('input').addEventListener('change', (e) => {
+                    cat.enabled = e.target.checked;
+                    schedule.setData(visibleEvents());
+                });
+                categoryList.appendChild(label);
+            }
+        }
+        renderCategories();
+    </script>
+</body>
+</html>
